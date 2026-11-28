@@ -9,6 +9,7 @@ Set `enable_kamal = true` in a server's `main.tf` to also provision it to run [k
 - Terraform >= 1.5
 - `ssh-keygen` and `ssh` (OpenSSH)
 - `VULTR_API_KEY` set in your environment
+- `UPTIMEROBOT_API_KEY` set in your environment, if applying anything under `monitoring/`
 
 ## Layout
 
@@ -16,6 +17,7 @@ Set `enable_kamal = true` in a server's `main.tf` to also provision it to run [k
 - `servers/<label>/` — one Terraform root per server, holding that server's settings as committed HCL and its own state. Adding, changing, or destroying one server never touches another.
 - `servers/_template/` — the starting point for a new server. Not a real server; never applied directly.
 - `object-storage/<label>/` — same isolation principle as `servers/<label>/`, but for a Vultr Object Storage bucket instead of a server. Each one is its own Terraform root with its own state.
+- `monitoring/<label>/` — same isolation principle again, but for external monitoring of a deployed service (currently UptimeRobot). This exists specifically to watch services from outside this project's own VPS: a service's own in-VPS Prometheus/Grafana can't alert on the VPS itself being down, since it goes down with it.
 
 ## Usage
 
