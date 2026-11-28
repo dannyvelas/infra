@@ -38,6 +38,10 @@ resource "uptimerobot_monitor" "parkspot_backend_up" {
   # SSL/domain expiry monitoring at the monitor level requires a paid plan
   ssl_expiration_reminder = false
   follow_redirections     = true
+  # explicit, not left to the provider's implicit default: omitting this
+  # caused "Error: Provider produced inconsistent result after apply" because
+  # the API fills it in as "GET" after the fact even though it's null before
+  http_method_type = "GET"
 
   assigned_alert_contacts = [
     {
