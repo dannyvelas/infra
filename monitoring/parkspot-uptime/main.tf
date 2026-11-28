@@ -12,18 +12,13 @@ terraform {
 # this reads the api key from UPTIMEROBOT_API_KEY
 provider "uptimerobot" {}
 
-# set via TF_VAR_alert_email - third-party integrations (Slack, etc.) are a
-# paid-plan feature on UptimeRobot; email alert contacts are free
+# set via TF_VAR_alert_email - third-party integrations (Slack, etc.) are required a paid plan
 variable "alert_email" {
   type        = string
   description = "Email address to notify when the monitor goes down."
   sensitive   = true
 }
 
-# this is deliberately independent of parkspot-backend's own Grafana/Prometheus
-# stack: both of those run as accessories on the same VPS as the app, so if
-# the whole VPS goes down, they go down with it and can't alert on it.
-# UptimeRobot polls the public endpoint from outside that failure domain.
 resource "uptimerobot_alert_contact" "email" {
   name                    = "parkspot-backend alerts"
   type                    = "email"
@@ -40,8 +35,9 @@ resource "uptimerobot_monitor" "parkspot_backend_up" {
   timeout  = 30
 
   success_http_response_codes = ["200"]
-  ssl_expiration_reminder     = true
-  follow_redirections         = true
+  # SSL/domain expiry monitoring at the monitor level requires a paid plan
+  ssl_expiration_reminder = false
+  follow_redirections     = true
 
   assigned_alert_contacts = [
     {
