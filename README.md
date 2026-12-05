@@ -9,7 +9,8 @@ Set `enable_kamal = true` in a server's `main.tf` to also provision it to run [k
 - Terraform >= 1.5
 - `ssh-keygen` and `ssh` (OpenSSH)
 - `VULTR_API_KEY` set in your environment
-- `UPTIMEROBOT_API_KEY` set in your environment, if applying anything under `monitoring/`
+- `UPTIMEROBOT_API_KEY` set in your environment, if applying `monitoring/parkspot-uptime`
+- `TF_VAR_healthchecks_api_key`, `TF_VAR_healthchecks_project_id`, and `TF_VAR_alert_email` set in your environment, if applying `monitoring/parkspot-backup`
 
 ## Layout
 
@@ -17,7 +18,7 @@ Set `enable_kamal = true` in a server's `main.tf` to also provision it to run [k
 - `servers/<label>/` — one Terraform root per server, holding that server's settings as committed HCL and its own state. Adding, changing, or destroying one server never touches another.
 - `servers/_template/` — the starting point for a new server. Not a real server; never applied directly.
 - `object-storage/<label>/` — same isolation principle as `servers/<label>/`, but for a Vultr Object Storage bucket instead of a server. Each one is its own Terraform root with its own state.
-- `monitoring/<label>/` — same isolation principle again, but for external monitoring of a deployed service (currently UptimeRobot). This exists specifically to watch services from outside this project's own VPS: a service's own in-VPS Prometheus/Grafana can't alert on the VPS itself being down, since it goes down with it.
+- `monitoring/<label>/` — same isolation principle again, but for external monitoring of a deployed service. `parkspot-uptime` (UptimeRobot) actively polls a public endpoint from outside this project's own VPS. `parkspot-backup` (Healthchecks.io) is the opposite shape: it's a dead-man's-switch for the backup accessory, which has no public endpoint to poll at all.
 
 ## Usage
 
